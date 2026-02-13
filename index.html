@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Valentine's Catch the Hearts 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #ff9ec4, #ff4f81);
+  font-family: Arial, sans-serif;
+  text-align: center;
+  color: white;
+}
+
+h1 {
+  margin: 10px;
+}
+
+#score {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+#basket {
+  position: absolute;
+  bottom: 20px;
+  font-size: 40px;
+}
+
+.heart {
+  position: absolute;
+  font-size: 30px;
+  animation: fall linear forwards;
+}
+
+@keyframes fall {
+  from { transform: translateY(0); }
+  to { transform: translateY(100vh); }
+}
+
+#gameOver {
+  display: none;
+  position: absolute;
+  top: 40%;
+  width: 100%;
+  font-size: 28px;
+}
+button {
+  padding: 10px 20px;
+  font-size: 16px;
+  background: white;
+  color: #ff4f81;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>💖 Catch the Hearts 💖</h1>
+<div id="score">Score: 0</div>
+<div id="basket">🧺</div>
+<div id="gameOver">
+  💔 Game Over! <br><br>
+  <button onclick="restartGame()">Play Again</button>
+</div>
+
+<script>
+let score = 0;
+let speed = 3000;
+let gameActive = true;
+const basket = document.getElementById("basket");
+const scoreDisplay = document.getElementById("score");
+const gameOverScreen = document.getElementById("gameOver");
+
+document.addEventListener("mousemove", moveBasket);
+document.addEventListener("touchmove", moveBasket);
+
+function moveBasket(e) {
+  let x = e.touches ? e.touches[0].clientX : e.clientX;
+  basket.style.left = x - 20 + "px";
+}
+
+function createHeart() {
+  if (!gameActive) return;
+
+  const heart = document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerHTML = "❤️";
+  heart.style.left = Math.random() * window.innerWidth + "px";
+  heart.style.animationDuration = speed + "ms";
+
+  document.body.appendChild(heart);
+
+  const fallInterval = setInterval(() => {
+    const heartRect = heart.getBoundingClientRect();
+    const basketRect = basket.getBoundingClientRect();
+
+    if (
+      heartRect.bottom >= basketRect.top &&
+      heartRect.left < basketRect.right &&
+      heartRect.right > basketRect.left
+    ) {
+      score++;
+      scoreDisplay.innerText = "Score: " + score;
+      heart.remove();
+      clearInterval(fallInterval);
+
+      if (score % 5 === 0 && speed > 1000) {
+        speed -= 300;
+      }
+    }
+
+    if (heartRect.top > window.innerHeight) {
+      heart.remove();
+      clearInterval(fallInterval);
+      endGame();
+    }
+  }, 50);
+}
+
+function endGame() {
+  gameActive = false;
+  gameOverScreen.style.display = "block";
+}
+
+function restartGame() {
+  score = 0;
+  speed = 3000;
+  gameActive = true;
+  scoreDisplay.innerText = "Score: 0";
+  gameOverScreen.style.display = "none";
+  setInterval(createHeart, 1000);
+}
+
+setInterval(createHeart, 1000);
+</script>
+
+</body>
+</html>
